@@ -21,6 +21,13 @@ def create_spark_session() -> SparkSession:
         .config("spark.sql.session.timeZone", timezone)
         .config("spark.sql.parquet.compression.codec", "snappy")
         .config("spark.sql.parquet.outputTimestampType", "TIMESTAMP_MICROS")
+        # --- Adaptive Query Execution (AQE) & Shuffle Tuning ---
+        # เปิดใช้งาน AQE เพื่อปรับแผนการ Join (เช่น เปลี่ยนเป็น Broadcast Join อัตโนมัติ) และรวม Partition เล็กๆ หลัง Shuffle
+        .config("spark.sql.adaptive.enabled", "true")
+        .config("spark.sql.adaptive.coalescePartitions.enabled", "true")
+        .config("spark.sql.adaptive.skewJoin.enabled", "true")
+        # ลดจำนวน Shuffle Partition จากค่าเริ่มต้น 200 เหลือ 32 (หรือปรับผ่าน env) เพื่อลด overhead บนเครื่องเดียว
+        .config("spark.sql.shuffle.partitions", os.getenv("SPARK_SHUFFLE_PARTITIONS", "32"))
         # เปิดใช้งาน Iceberg ---
         .config("spark.sql.extensions", "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions")
         # Avoid OpenJDK 17 C1 JIT SIGSEGV in Iceberg vectorized Arrow Parquet reader

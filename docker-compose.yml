@@ -13,7 +13,7 @@ services:
       PYTHONPATH: /app
     volumes:
       - ./:/app
-    entrypoint: ["/opt/spark/bin/spark-submit", "--master", "local[*]", "/app/src/extract_landing.py"]
+    entrypoint: ["/opt/spark/bin/spark-submit", "--master", "local[*]", "/app/src/1_extract_to_landing.py"]
     networks:
       - postgres_net
       - minio_net
@@ -48,7 +48,7 @@ services:
       PYTHONPATH: /app:/app/src
     volumes:
       - ./:/app
-    entrypoint: ["/opt/spark/bin/spark-submit", "--master", "local[*]", "/app/src/load_bronze.py"]
+    entrypoint: ["/opt/spark/bin/spark-submit", "--master", "local[*]", "/app/src/2_load_to_bronze.py"]
     networks:
       - minio_net
 
@@ -62,7 +62,7 @@ services:
       PYTHONPATH: /app:/app/src
     volumes:
       - ./:/app
-    entrypoint: ["/opt/spark/bin/spark-submit", "--master", "local[*]", "/app/src/transform_silver.py"]
+    entrypoint: ["/opt/spark/bin/spark-submit", "--master", "local[*]", "/app/src/3_load_to_silver.py"]
     networks:
       - minio_net      
 
@@ -76,8 +76,24 @@ services:
       PYTHONPATH: /app:/app/src
     volumes:
       - ./:/app
-    entrypoint: ["/opt/spark/bin/spark-submit", "--master", "local[*]", "/app/src/transform_gold.py"]
+    entrypoint: ["/opt/spark/bin/spark-submit", "--master", "local[*]", "/app/src/4_load_to_gold.py"]
     networks:
+      - minio_net
+
+  spark-dw:
+    image: de-ecommerce-02-spark:3.5.5
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DW_INTERNAL_URL: mock-data-ecommerce-db-1:5432
+      MINIO_INTERNAL_ENDPOINT: http://minio-minio-1:9000
+      APP_TIMEZONE: Asia/Bangkok
+      PYTHONPATH: /app:/app/src
+    volumes:
+      - ./:/app
+    entrypoint: ["/opt/spark/bin/spark-submit", "--master", "local[*]", "/app/src/5_load_gold_to_dw.py"]
+    networks:
+      - postgres_net
       - minio_net
 
 networks:

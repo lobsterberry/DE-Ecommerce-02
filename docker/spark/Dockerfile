@@ -29,4 +29,4 @@ ENV PYTHONPATH=/app \
 
 USER spark
 
-ENTRYPOINT ["/opt/spark/bin/spark-submit", "--master", "local[*]", "/app/src/extract_landing.py"]
+ENTRYPOINT ["/opt/spark/bin/spark-submit", "--master", "local[*]", "/app/src/1_extract_to_landing.py"]

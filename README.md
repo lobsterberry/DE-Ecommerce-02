@@ -38,11 +38,11 @@ Apache Iceberg Gold Layer (lakehouse.gold.<dim/fact/mart>)
 - [docker-compose.yml](docker-compose.yml) — กำหนด Service `spark-extract`, `spark-bronze`, `spark-silver`, `spark-gold` และ `spark-verify` เชื่อมต่อกับ External Docker Networks (`mock-data-ecommerce_default` และ `minio_default`)
 - [src/spark_session.py](src/spark_session.py) — สร้าง `SparkSession` พร้อมตั้งค่า Timezone `Asia/Bangkok`, Parquet (`snappy`, `TIMESTAMP_MICROS`), MinIO S3A และ Iceberg Hadoop Catalog ชื่อ `lakehouse` (`s3a://<bucket>/warehouse`)
 - [src/table_specs.py](src/table_specs.py) — นิยามตารางธุรกิจทั้ง 5 ตาราง, Primary Keys, Columns และกลยุทธ์การดึงข้อมูล (`TABLE_SPECS`)
-- [src/extract_landing.py](src/extract_landing.py) — Pipeline ชั้น **Extract** ดึงข้อมูลจาก PostgreSQL ลง MinIO Landing Zone พร้อมจัดการ Watermark
-- [src/load_bronze.py](src/load_bronze.py) — Pipeline ชั้น **Bronze** อ่านไฟล์ Parquet จาก Landing Zone เติมคอลัมน์ `_bronze_loaded_at` และเขียนลงตาราง Iceberg `lakehouse.bronze.*`
-- [src/transform_silver.py](src/transform_silver.py) — Pipeline ชั้น **Silver** ทำความสะอาดข้อความ, ตัดแถวซ้ำด้วย Window Function และอัปเดตลง `lakehouse.silver.*` ด้วย `MERGE INTO` / `createOrReplace()`
-- [src/transform_gold.py](src/transform_gold.py) — Pipeline ชั้น **Gold** สร้างโมเดล Star Schema (`dim_customers`, `dim_products`, `fact_sales`) และตารางสรุป (`mart_daily_sales`) ลง `lakehouse.gold.*`
-- [src/test.py](src/test.py) — สคริปต์ตัวอย่างสำหรับอ่านข้อมูลและดูประวัติ Snapshot ของตาราง `lakehouse.bronze.orders`
+- [src/1_extract_to_landing.py](src/1_extract_to_landing.py) — Pipeline ชั้น **Extract** ดึงข้อมูลจาก PostgreSQL ลง MinIO Landing Zone พร้อมจัดการ Watermark
+- [src/2_load_to_bronze.py](src/2_load_to_bronze.py) — Pipeline ชั้น **Bronze** อ่านไฟล์ Parquet จาก Landing Zone เติมคอลัมน์ `_bronze_loaded_at` และเขียนลงตาราง Iceberg `lakehouse.bronze.*`
+- [src/3_load_to_silver.py](src/3_load_to_silver.py) — Pipeline ชั้น **Silver** ทำความสะอาดข้อความ, ตัดแถวซ้ำด้วย Window Function และอัปเดตลง `lakehouse.silver.*` ด้วย `MERGE INTO` / `createOrReplace()`
+- [src/4_load_to_gold.py](src/4_load_to_gold.py) — Pipeline ชั้น **Gold** สร้างโมเดล Star Schema (`dim_customers`, `dim_products`, `fact_sales`) และตารางสรุป (`mart_daily_sales`) ลง `lakehouse.gold.*`
+- [src/test.py](src/test.py) — สคริปต์สำหรับอ่านข้อมูลตัวอย่างและดูประวัติ Snapshot ของ `lakehouse.bronze.orders` และทุกตารางที่ Pipeline สร้างในชั้น Silver และ Gold
 - [er-diagram.md](er-diagram.md) — แผนภาพ ER ของตารางธุรกิจใน PostgreSQL
 
 ---
